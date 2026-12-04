@@ -18,7 +18,11 @@ def main():
         reader = csv.DictReader(stream, strict=True)
         if not fields <= set(reader.fieldnames or []):
             raise ValueError(f"Required columns: {', '.join(sorted(fields))}")
+        if len(set(reader.fieldnames or [])) != len(reader.fieldnames or []):
+            raise ValueError("CSV headers must be unique")
         for row in reader:
+            if None in row or None in row.values():
+                raise ValueError(f"Row {reader.line_num}: wrong number of columns")
             sku = row["sku"].strip()
             if not sku or sku in seen:
                 raise ValueError(f"Row {reader.line_num}: blank or duplicate SKU")
